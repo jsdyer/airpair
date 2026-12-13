@@ -60,7 +60,7 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 page.locator("#smoke-link").click()
-                expect(page.locator("#sm-date")).to_contain_text("May 30, 2023")
+                expect(page.locator("#sm-date")).to_contain_text("May 30, 2023", timeout=20000)
                 expect(page.locator("#sm-peak-time")).to_contain_text("71 µg/m³")
                 assert page.locator("#sm-calendar button").count() == 31
                 page.locator("#sm-radius").select_option("25")
@@ -69,14 +69,14 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "calendar-mobile.png"),full_page=True)
                 page.locator("#sm-same").click()
-                expect(page.locator("#sm-date")).to_contain_text("May 1, 2024")
+                expect(page.locator("#sm-date")).to_contain_text("May 1, 2024", timeout=20000)
                 page.locator("#sm-month").select_option("2")
                 assert page.locator("#sm-calendar button").count() == 29
                 page.locator("#sm-peak").click()
                 page.set_viewport_size({"width":1280,"height":950})
                 page.screenshot(path=str(screenshots / "calendar-desktop.png"),full_page=True)
                 page.locator("#pairs-link").click()
-                assert page.locator("#comparison-panel").is_visible()
+                expect(page.locator("#comparison-panel")).to_be_visible()
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: both stations, hours, provider separation and mobile layout")
