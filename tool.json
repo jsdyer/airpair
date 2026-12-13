@@ -1,7 +1,7 @@
 {
   "id": "airpair",
   "title": "Air Pair",
-  "description": "Compare measured air quality with models, explore worldwide pollutant forecasts and compare local station files.",
+  "description": "Compare air monitors with models, explore smoke calendars with satellite hotspots and wind, or check forecasts and local files.",
   "category": "places",
   "tags": [
     "air quality",
@@ -11,7 +11,12 @@
     "OpenWeather",
     "Langley",
     "Nova Scotia",
-    "atmospheric science"
+    "atmospheric science",
+    "smoke",
+    "wildfire",
+    "wind",
+    "NAPS",
+    "satellite hotspots"
   ],
   "icon": "activity",
   "url": "/airpair/",
@@ -20,7 +25,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Saved Canadian monitor/model pairs, opt-in worldwide CAMS forecasts and local hourly CSV comparisons. Model estimates remain distinct from observations.",
+    "detail": "Canadian monitors, NAPS particle records and Fire M3 hotspots, with ERA5 winds, worldwide CAMS forecasts and local CSV comparisons.",
     "cadence": "Daily",
     "probes": [
       {

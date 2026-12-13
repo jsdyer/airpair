@@ -283,3 +283,58 @@ footer {
 .analysis p:last-child {font-size:.85rem;color:var(--muted);margin:0}
 
 .global-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}.global-fields fieldset{border:1px solid #b8c6c0;border-radius:8px;padding:1rem}.global-fields label,#observation-form label{display:grid;gap:.3rem;margin:.7rem 0}.global-fields input{font:inherit;padding:.6rem;min-width:0;width:100%;box-sizing:border-box}#broader form{margin:1.2rem 0}#broader button{font:inherit;padding:.65rem 1rem}#broader-result svg{width:100%;height:auto;max-height:330px;background:#fff}#broader-result{overflow-wrap:anywhere}
+
+/* Smoke calendar */
+.modes,.try-smoke,.sm-actions,.sm-tools,.sm-scale {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modes {border-bottom:2px solid #126358;margin:0 0 1.2rem;gap:0}
+.modes a {padding:.64rem .9rem;text-decoration:none;border-radius:7px 7px 0 0;font-weight:700}
+.modes [aria-current=page] {background:#126358;color:white}
+.try-smoke {margin-block:1.1rem}
+.try-smoke a,#smoke-panel button,.sm-actions a {font:inherit;color:#125f51;background:#fff;border:1px solid #91aea6;border-radius:6px;padding:.5rem .75rem;font-size:.88rem;font-weight:650;text-decoration:none;cursor:pointer}
+.try-smoke a:hover,.modes a:hover,.sm-actions a:hover {text-decoration:underline}
+#smoke-panel button:hover:enabled {box-shadow:inset 0 0 0 2px currentColor}
+#smoke-panel button:disabled {opacity:.45;cursor:default}
+#smoke-panel button:focus-visible {outline:3px solid #503fb5;outline-offset:3px}
+#smoke-panel .controls {grid-template-columns:1fr 1.15fr 2fr 1fr}
+#smoke-panel label,#smoke-panel select {min-width:0}
+#smoke-panel .fine {font-size:.83rem;color:var(--muted);margin:.65rem 0}
+.sm-layout {display:grid;grid-template-columns:1.32fr 1fr;gap:clamp(1rem,3vw,2.2rem);margin-top:1rem;align-items:start}
+.sm-layout>* {min-width:0}
+.sm-tools {justify-content:space-between;margin-bottom:.9rem}
+.sm-tools select {width:auto;flex:1;font-weight:700;text-align:center}
+#smoke-panel .sm-tools button {font-size:1.4rem;min-width:44px;padding:0;min-height:42px}
+#sm-calendar {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:.81rem;font-variant-numeric:tabular-nums}
+#smoke-panel #sm-calendar button,.sm-scale span {background:var(--bg);color:var(--fg,#183c35);border:0}
+#smoke-panel #sm-calendar button {padding:.35rem .1rem;display:grid;line-height:1.3;align-content:space-between;min-height:55px;gap:.18rem}
+#sm-calendar button span {font-size:.78rem;font-weight:500}
+#sm-calendar button strong {font-size:clamp(.78rem,2.2vw,1.08rem);letter-spacing:-.04em;overflow-wrap:anywhere}
+#sm-calendar button[aria-pressed=true] {outline:2px solid #153a35;outline-offset:1px;box-shadow:inset 0 0 0 2px #fff}
+.sm-scale {gap:5px;font-size:.82rem}
+.sm-scale span {padding:.2rem .4rem;border-radius:4px}
+.sm-low {--bg:#d6ebe3}
+.sm-med {--bg:#f7df95}
+.sm-high {--bg:#bf561e;--fg:white}
+.sm-top {--bg:#733445;--fg:white}
+.sm-gap {--bg:repeating-linear-gradient(45deg,#edefeb 0 4px,#e1e5df 4px 6px)}
+.sm-detail {border-top:4px solid var(--teal);border-radius:5px;background:#e4eee6;padding:1.15rem}
+.sm-detail h3 {font:600 1.45rem/1.15 Georgia,serif}
+.sm-reading {font-size:1.08rem;font-weight:720}
+.sm-radar {display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
+.sm-radar svg {display:block;width:55%;max-width:225px;flex:none}
+.sm-radar div {font-size:.85rem;font-weight:600}
+.sm-radar div p {margin:.4rem 0}
+.sm-radar div p:nth-of-type(2) {color:#963110}
+.sm-radar div p:nth-of-type(3) {color:#00575b}
+@media(max-width:780px){
+  .sm-layout {grid-template-columns:1fr}
+  #smoke-panel .controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #smoke-panel .controls label:nth-child(3) {grid-column:1/-1}
+  #smoke-panel .controls label:nth-child(4) {grid-column:1/-1}
+}
+@media(max-width:480px){
+  .modes a {padding:.62rem .48rem;font-size:.9rem}
+  #sm-calendar {gap:4px}
+  #smoke-panel #sm-calendar button {min-height:48px}
+  .sm-detail {padding:.8rem}
+  .sm-actions button {min-height:42px}
+}

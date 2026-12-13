@@ -6,6 +6,7 @@
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>Air Quality Monitor and Model Comparison · CoolCode</title>
     <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./smoke.mjs"></script>
     <script type="module" src="./app.mjs"></script><script type="module" src="./global.mjs"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/airpair/">
@@ -19,6 +20,86 @@
     <main id="main">
       <h1>{{TITLE}}</h1>
       <p class="intro">{{DESCRIPTION}}</p>
+      <nav class="modes" aria-label="Air Pair views">
+        <a href="#compare" id="pairs-link" aria-current="page">Air comparisons</a>
+        <a href="#smoke" id="smoke-link">Smoke calendar</a>
+      </nav>
+      <section id="smoke-panel" aria-labelledby="smoke-title" hidden>
+        <h2 id="smoke-title">When did particles and heat hotspots coincide?</h2>
+        <p>Compare measured fine particles with satellite heat detections and modelled winds. High PM2.5 can come from many sources. A nearby hotspot alone cannot identify the source.</p>
+        <div class="try-smoke">
+          <a href="#smoke=030120,2023-05-30,100">Lake Major · May 2023</a>
+          <a href="#smoke=100703,2023-08-20,50">Kelowna · August 2023</a>
+          <a href="#smoke=129003,2023-08-16,100">Yellowknife · August 2023</a>
+          <a href="#smoke=101301,2023-08-21,100">Langley · August 2023</a>
+        </div>
+        <p id="smoke-status" role="status"></p>
+        <div id="smoke-ui" hidden>
+          <div class="controls">
+            <label>Year<select id="sm-year"></select></label>
+            <label>Province or territory<select id="sm-province"></select></label>
+            <label>Monitor and NAPS ID<select id="sm-monitor"></select></label>
+            <label>Detection radius<select id="sm-radius"></select></label>
+          </div>
+          <p class="fine" id="sm-coverage"></p>
+          <div class="sm-layout">
+            <div>
+              <div class="sm-tools">
+                <button id="sm-prev" aria-label="Previous month">‹</button>
+                <select id="sm-month" aria-label="Calendar month"></select>
+                <button id="sm-next" aria-label="Next month">›</button>
+              </div>
+              <div id="sm-calendar" aria-label="Daily averages and satellite detections"></div>
+              <p class="fine">Daily mean PM2.5 in µg/m³ · at least 18 measured hours</p>
+              <div class="sm-scale"><span class="sm-low">Under 10</span><span class="sm-med">10–24.9</span><span class="sm-high">25–49.9</span><span class="sm-top">50+</span><span class="sm-gap">— Gaps</span></div>
+              <p class="fine"><strong>◆</strong> Heat detected nearby · <strong>?</strong> Incomplete satellite archive day. Colours group values for exploration.</p>
+              <p id="sm-month-note"></p>
+              <div class="sm-actions">
+                <button id="sm-peak">Highest day this year</button>
+                <button id="sm-same">Same month next year</button>
+                <a id="sm-share" href="#smoke">Link to this day</a>
+              </div>
+            </div>
+            <section class="sm-detail" aria-labelledby="sm-date">
+              <h3 id="sm-date"></h3>
+              <p class="sm-reading" id="sm-pm"></p>
+              <p id="sm-peak-time"></p>
+              <div class="sm-radar">
+                <svg viewBox="-126 -126 252 252" aria-hidden="true">
+                  <circle r="96" fill="#fffdf8" stroke="#8fa69a"/>
+                  <circle r="48" fill="none" stroke="#bed1c3" stroke-dasharray="3 3"/>
+                  <path d="M-96 0H96M0-96V96" fill="none" stroke="#bfcec5" />
+                  <g text-anchor="middle" fill="#23453e" font-weight="700" font-size="14">
+                    <text y="-103">N</text><text x="111" y="5">E</text><text y="117">S</text><text x="-111" y="5">W</text>
+                  </g>
+                  <g id="sm-from" visibility="hidden">
+                    <path d="M0 -88V-12M-8 -22L0 -12L8 -22" fill="none" stroke="#006f73" stroke-linecap="round" stroke-width="5"/>
+                  </g>
+                  <circle r="6" fill="#163e36" stroke="#fff" stroke-width="2"/>
+                  <path id="sm-nearest" d="M0 -7L7 0L0 7L-7 0Z" fill="#af3c11" stroke="#fff" stroke-width="1.7" visibility="hidden"/>
+                </svg>
+                <div><p>● Monitor at centre</p><p>◆ Closest heat detection</p><p>↓ Wind toward monitor</p><p id="sm-edge"></p></div>
+              </div>
+              <p id="sm-fire"></p>
+              <p id="sm-wind"></p>
+              <div id="sm-getwind" hidden>
+                <button id="sm-request">Load winds for this month</button>
+                <p class="fine">Sends only the monitor coordinates and date range to Open-Meteo. Kept in this tab.</p>
+              </div>
+              <p class="fine" id="sm-interpret"></p>
+              <a id="sm-more" href="https://coolcode.ca/firefootprints/">Explore historical fire perimeters →</a>
+            </section>
+          </div>
+          <details class="methods">
+            <summary>How to read the calendar and check the sources</summary>
+            <p id="sm-source"></p>
+            <p><a href="https://open.canada.ca/data/en/dataset/1b36a356-defd-4813-acea-47bc3abd859b">National Air Pollution Surveillance Program</a> (Environment and Climate Change Canada, accessed 2026). Local standard time, year-round. The method with the most observations at that monitor in the selected year supplies the hourly averages. Gaps stay empty. Tied peaks show the earliest hour.</p>
+            <p><a href="https://cwfis.cfs.nrcan.gc.ca/downloads/hotspots/archive/">Fire M3</a> (Natural Resources Canada). Counts include all archived thermal detections within the chosen radius that day. One fire can produce multiple detections. Industrial heat, cloud cover, overpass times and gaps in coverage can affect the result. No detection does not rule out distant smoke. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+            <p>Wind at 10 m above ground uses the ERA5 grid hour nearest local standard noon. The arrow points in the direction air moves. This single hour can differ from winds at the time of a peak or satellite pass, and smoke can travel at other heights. Contains modified Copernicus Climate Change Service information via <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+          </details>
+        </div>
+      </section>
+      <div id="comparison-panel">
       <p><a href="?station=lake-major&amp;start=2023-05-27">Explore the May 2023 particle peak at Lake Major →</a></p>
       <div class="controls">
         <label
@@ -167,6 +248,7 @@
           <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.
         </p>
       </section>
+      </div>
       <noscript
         >Enable JavaScript to select a station and see paired
         measurements.</noscript

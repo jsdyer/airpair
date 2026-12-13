@@ -31,12 +31,14 @@ jobs:
         env:
           COOLCODE_OPENWEATHER_API_KEY: ${{ secrets.COOLCODE_OPENWEATHER_API_KEY }}
         run: python3 scripts/refresh.py
+      - name: Check for a new annual smoke calendar on the first of the month
+        run: python3 scripts/refresh_calendar.py
       - name: Validate the comparison before saving
         run: python3 -m unittest discover -s tests -v
       - name: Save the validated edition
         id: save
         run: |
-          git add web/data/pairs.json
+          git add web/data/pairs.json web/data/smoke
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh paired air quality readings"
             git push origin HEAD:main
