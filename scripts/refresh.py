@@ -1,6 +1,6 @@
 """Build dated model/monitor windows from public feeds. OpenWeather output contains matched differences and period summaries."""
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 import io
 import json
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / 'web/data/pairs.json'
 BC = 'https://www.env.gov.bc.ca/epd/bcairquality/aqo/csv/Hourly_Raw_Air_Data/Air_Quality/PM25.csv'
 NS = 'https://data.novascotia.ca/api/v3/views/de89-3xrj/export.csv'
+NS_META = 'https://data.novascotia.ca/api/views/de89-3xrj.json'
 CAMS = 'https://air-quality-api.open-meteo.com/v1/air-quality'
 OWM = 'https://api.openweathermap.org/data/2.5/air_pollution/history'
 OW_LICENCE = {
@@ -57,6 +58,47 @@ def finite(value):
     except (TypeError, ValueError):
         return None
     return number if math.isfinite(number) else None
+
+
+def lake_major_rows(raw, metadata):
+    """Check the complete annual file before publishing even a single week."""
+    reader = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''), strict=True)
+    columns = metadata.get('columns', [])
+    fields = reader.fieldnames or []
+    required = {'Date & Time', 'Pollutant', 'Unit', 'Station', 'Instrument', 'Average'}
+    if (not required.issubset(fields) or len(set(fields)) != len(fields)
+            or sorted(fields) != sorted(c['name'] for c in columns)):
+        raise ValueError('Unexpected Lake Major CSV headers')
+    total, populated = 0, Counter()
+    for row in reader:
+        if None in row or None in row.values():
+            raise ValueError(f'Incomplete Lake Major record at CSV line {reader.line_num}')
+        # The source repeats some readings. Count before grouping by instrument and hour.
+        total += 1
+        populated.update(k for k, value in row.items() if value)
+        yield row
+    for column in columns:
+        name = column['name']
+        stats = column.get('cachedContents', {})
+        if not total or str(stats.get('count')) != str(total):
+            raise ValueError('Lake Major row count differs from provincial metadata')
+        if str(stats.get('non_null')) != str(populated[name]):
+            raise ValueError(f'Lake Major nonempty field count differs for {name}')
+
+
+def lake_major_series(now):
+    def metadata():
+        data = json.loads(fetch(NS_META, 'Lake Major metadata'))
+        if (data.get('id') != 'de89-3xrj' or data.get('licenseId') != 'OGL_NOVA_SCOTIA'
+                or not data.get('rowsUpdatedAt')):
+            raise ValueError('Unexpected Lake Major dataset, licence or edition')
+        return data
+
+    before = metadata()
+    raw = fetch(NS, 'Lake Major')
+    if metadata()['rowsUpdatedAt'] != before['rowsUpdatedAt']:
+        raise ValueError('Lake Major edition changed during download')
+    return parse_station('lake-major', lake_major_rows(raw, before), now)
 
 
 def parse_station(slug, rows, now):
@@ -171,8 +213,11 @@ def window(st, series, title, start, key):
 def snapshot(now, key=None):
     result = dict(asOf=timestamp(now), unit='µg/m³', openweatherLicence=OW_LICENCE, stations={})
     for slug, st in STATIONS.items():
-        csv_text = fetch(st['source'], st['name']).decode('utf-8-sig')
-        series = parse_station(slug, csv.DictReader(io.StringIO(csv_text)), now)
+        if slug == 'lake-major':
+            series = lake_major_series(now)
+        else:
+            csv_text = fetch(st['source'], st['name']).decode('utf-8-sig')
+            series = parse_station(slug, csv.DictReader(io.StringIO(csv_text)), now)
         latest = max(t for samples in series.values() for t, value in samples.items() if value is not None)
         through = min(now, latest + HOUR).replace(hour=0, minute=0, second=0, microsecond=0)
         windows = [window(st, series, 'Latest published week', through - WEEK, key)]

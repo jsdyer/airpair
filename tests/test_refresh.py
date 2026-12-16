@@ -4,8 +4,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from refresh import UTC, SNAPSHOT, catalogue, metrics, model_values, parse_station
+from refresh import UTC, SNAPSHOT, catalogue, lake_major_series, metrics, model_values, parse_station
 
 class PairsTests(unittest.TestCase):
     def test_soda3_export_keeps_ast_hours_missing_values_and_instruments(self):
@@ -21,6 +22,31 @@ class PairsTests(unittest.TestCase):
         }
         self.assertEqual(series['T640'], expected)
         self.assertEqual(series['BAM 1020'][datetime(2025, 12, 31, 4, tzinfo=UTC)], 2.1)
+
+    def test_annual_csv_is_checked_before_grouping_into_hours(self):
+        raw = (Path(__file__).parent / 'fixtures/lake-major-soda3.csv').read_bytes()
+        fields = ['Date & Time', 'Pollutant', 'Unit', 'Station', 'Instrument', 'Average']
+        meta = dict(id='de89-3xrj', licenseId='OGL_NOVA_SCOTIA', rowsUpdatedAt=1, columns=[
+            dict(name=key, cachedContents=dict(count='6', non_null='5' if key == 'Average' else '6'))
+            for key in fields
+        ])
+        now = datetime(2026, 1, 2, tzinfo=UTC)
+
+        def run(data, after=meta):
+            with patch('refresh.fetch', side_effect=[json.dumps(meta), data, json.dumps(after)]):
+                return lake_major_series(now)
+
+        self.assertEqual(len(run(raw)['T640']), 4)
+        with self.assertRaisesRegex(ValueError, 'row count'):
+            run(b''.join(line for line in raw.splitlines(keepends=True) if b',5.7' not in line))
+        with self.assertRaisesRegex(ValueError, 'nonempty field count differs for Average'):
+            run(raw.replace(b',5.7', b','))
+        with self.assertRaisesRegex(ValueError, 'Incomplete Lake Major record'):
+            run(raw.replace(b',5.7', b''))
+        with self.assertRaisesRegex(ValueError, 'headers'):
+            run(raw.replace(b'Average', b'Instrument'))
+        with self.assertRaisesRegex(ValueError, 'edition changed'):
+            run(raw, dict(meta, rowsUpdatedAt=2))
 
     def test_offsets_in_summer_and_duplicate_sensor_handling(self):
         local = '2023/05/29 12:00:00 AM'
