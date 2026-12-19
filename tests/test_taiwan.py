@@ -111,7 +111,8 @@ class TaiwanTest(unittest.TestCase):
         if not path.exists():
             self.skipTest('Waiting for first validated Taiwan snapshot')
         data = json.loads(path.read_text())
-        self.assertEqual(data['checkedAt'], json.loads((tw.WEB / 'api-health.json').read_text())[0]['lastSuccessAt'])
+        receipts = json.loads((tw.WEB / 'api-health.json').read_text())
+        self.assertEqual(data['checkedAt'], next(r['lastSuccessAt'] for r in receipts if r['key'] == tw.KEY))
         self.assertEqual([s['id'] for s in data['stations']], list(tw.STATIONS))
         self.assertEqual(len(data['langley']['values']), 72)
         self.assertEqual(datetime.fromisoformat(data['endUtcExclusive']) - datetime.fromisoformat(data['startUtc']), tw.HOUR * 72)

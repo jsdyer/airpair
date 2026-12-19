@@ -3,7 +3,7 @@
 [Open Air Pair](https://coolcode.ca/airpair/) to compare PM2.5 concentrations from two provincial monitoring stations with model estimates in µg/m³. The original station comparison runs from a dated snapshot. The smoke calendar also covers monitors across Canada. Optional worldwide forecasts and unsaved wind lookups call Open-Meteo directly.
 
 <!-- coolcode:guide -->
-Try the smoke calendar at Lake Major. On May 29, 2023, satellites recorded 76 heat detections within 100 km. On May 30 there were none in that radius, yet the hourly PM2.5 reading reached 71 µg/m³. Switch days and compare the wind. Heat detections count pixels and passes, and a single wind estimate cannot trace smoke. Air comparisons also offers worldwide forecasts and private hourly CSV comparisons.
+Try the smoke calendar at Lake Major. On May 29, 2023, satellites recorded 76 heat detections within 100 km. On May 30 there were none in that radius, yet the hourly PM2.5 reading reached 71 µg/m³. Switch days and compare the wind. Heat detections count pixels and passes, and a single wind estimate cannot trace smoke. Air comparisons also offers worldwide forecasts and private hourly CSV comparisons. Compare Zhongshan in Taipei with Langley Central for three days of PM2.5. Move through the hourly chart to see how the two local date labels line up in UTC.
 <!-- /coolcode:guide -->
 
 ## Taiwan and Langley

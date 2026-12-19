@@ -1,7 +1,7 @@
 {
   "id": "airpair",
   "title": "Air Pair",
-  "description": "Compare air monitors with models, explore smoke calendars with satellite hotspots and wind, or check forecasts and local files.",
+  "description": "Compare PM2.5 across Taiwan and Langley, check models against monitors, or explore smoke, forecasts and local files.",
   "category": "places",
   "tags": [
     "air quality",
@@ -16,7 +16,12 @@
     "wildfire",
     "wind",
     "NAPS",
-    "satellite hotspots"
+    "satellite hotspots",
+    "Taiwan",
+    "Taipei",
+    "MOENV",
+    "Hualien",
+    "Kaohsiung"
   ],
   "icon": "activity",
   "url": "/airpair/",
@@ -25,7 +30,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Canadian monitors, NAPS particle records and Fire M3 hotspots, with ERA5 winds, worldwide CAMS forecasts and local CSV comparisons.",
+    "detail": "Canadian and Taiwan MOENV monitors, NAPS particles, Fire M3 hotspots, ERA5 winds, CAMS forecasts and local CSV comparisons.",
     "cadence": "Daily",
     "probes": [
       {
@@ -58,6 +63,19 @@
           "catalog",
           "lakeMajorLatest"
         ]
+      },
+      {
+        "url": "https://coolcode.ca/airpair/data/taiwan.json",
+        "label": "Taiwan comparison retrieved",
+        "path": [
+          "checkedAt"
+        ],
+        "count_at": {
+          "path": [
+            "matchedStationHours"
+          ],
+          "unit": "matched station-hours"
+        }
       }
     ]
   }

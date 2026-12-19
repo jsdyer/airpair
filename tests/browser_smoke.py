@@ -77,6 +77,33 @@ def main():
                 page.screenshot(path=str(screenshots / "calendar-desktop.png"),full_page=True)
                 page.locator("#pairs-link").click()
                 expect(page.locator("#comparison-panel")).to_be_visible()
+                page.get_by_role("link", name="Taiwan & Langley").click()
+                if (ROOT / "dist/data/taiwan.json").exists():
+                    expect(page.locator("#tw-heading")).to_contain_text("Zhongshan")
+                    assert page.locator("#tw-rows tr").count() == 72
+                    page.locator("#tw-site").select_option("kaohsiung")
+                    expect(page.locator("#tw-heading")).to_contain_text("Zuoying")
+                    assert page.locator("#tw-chart path").count() == 2
+                    page.locator("#tw-day").select_option("2")
+                    assert page.locator("#tw-rows tr").count() == 24
+                    page.locator("#tw-hour").press("Home")
+                    expect(page.locator("#utc-time")).to_contain_text("00:00 UTC")
+                    expect(page.locator("#tw-time")).to_contain_text("08:00 Taiwan")
+                    expect(page.locator("#bc-time")).to_contain_text("16:00 PST")
+                    page.screenshot(path=str(screenshots / "taiwan-desktop.png"), full_page=True)
+                    page.set_viewport_size({"width": 360, "height": 820})
+                    page.locator("details summary").click()
+                    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                    page.screenshot(path=str(screenshots / "taiwan-mobile.png"), full_page=True)
+                    page.route("**/api-health.json", lambda route: route.fulfill(json=[{
+                        "key":"MOENV_API_KEY", "status":"rejected", "checkedAt":"2099-12-19T12:00:00Z"}]))
+                    page.reload()
+                    expect(page.locator("#status")).to_contain_text("failed")
+                    expect(page.locator("#tw-panel")).to_be_visible()
+                page.route("**/data/taiwan.json", lambda route: route.fulfill(status=503))
+                page.reload()
+                expect(page.locator("#status")).to_contain_text("unavailable")
+                expect(page.locator("#tw-panel")).to_be_hidden()
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: both stations, hours, provider separation and mobile layout")

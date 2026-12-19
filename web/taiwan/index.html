@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Taiwan and Langley PM2.5 comparison · Air Pair · CoolCode</title>
+    <meta name="description" content="Explore three days of hourly PM2.5 at Zhongshan, Hualien or Zuoying alongside Langley Central, British Columbia. See gaps and compare matching UTC hours.">
+    <link rel="canonical" href="https://coolcode.ca/airpair/taiwan/">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="./taiwan.css">
+    <script type="module" src="./app.mjs"></script>
+    <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+  </head>
+  <body data-tool-id="airpair">
+    <a class="skip" href="#main">Skip to comparison</a>
+    <header><a href="https://coolcode.ca/">← CoolCode</a><a href="https://github.com/jsdyer/airpair#taiwan-and-langley">Source and methods ↗</a></header>
+    <main id="main">
+      <h1>Taiwan &amp; Langley</h1>
+      <p class="intro">How much fine particle pollution did two monitors record in the same hour? Follow three days of PM2.5 on opposite sides of the Pacific.</p>
+      <nav class="modes" aria-label="Air Pair views">
+        <a href="../#compare">Air comparisons</a>
+        <a href="../#smoke">Smoke calendar</a>
+        <a href="./" aria-current="page">Taiwan &amp; Langley</a>
+      </nav>
+      <p id="status" role="status">Loading the saved comparison…</p>
+      <section id="tw-panel" hidden aria-labelledby="tw-heading">
+        <div class="controls">
+          <label>Taiwan monitor<select id="tw-site"></select></label>
+          <label>Compare over<select id="tw-day"><option value="all">All three UTC dates</option></select></label>
+        </div>
+        <h2 id="tw-heading"></h2>
+        <div class="metrics" aria-live="polite">
+          <div><span>Matched hours</span><strong id="tw-count"></strong></div>
+          <div><span id="tw-label">Taiwan mean</span><strong id="tw-mean"></strong></div>
+          <div><span>Langley mean</span><strong id="bc-mean"></strong></div>
+          <div><span>Largest absolute gap</span><strong id="tw-gap"></strong></div>
+        </div>
+        <p id="tw-coverage" role="status" hidden></p>
+        <div class="chart-heading">
+          <h3>Hourly PM2.5 · µg/m³ · UTC</h3>
+          <div class="legend"><span class="dot" id="tw-legend"></span><span class="dot model">Langley Central</span></div>
+        </div>
+        <svg id="tw-chart" role="img" aria-label="Hourly readings. Use the slider or table below for the values."></svg>
+        <label class="scrub">Explore an hour
+          <input type="range" min="0" max="71" step="1" id="tw-hour">
+        </label>
+        <div class="readout">
+          <div><span id="tw-time"></span><strong id="tw-value"></strong></div>
+          <div><span id="bc-time"></span><strong id="bc-value"></strong></div>
+          <div><span id="utc-time"></span><strong id="tw-difference"></strong></div>
+        </div>
+        <button id="tw-jump" type="button">Show the largest gap</button>
+        <p class="fine">Means and gaps use only hours where both stations reported a value. The chart retains single readings and leaves missing hours blank. Rounded values may differ slightly from arithmetic on the displayed figures.</p>
+        <details>
+          <summary>See hourly readings and local labels</summary>
+          <div class="table-scroll" role="region" aria-label="Hourly readings" tabindex="0">
+            <table>
+              <thead><tr><th>UTC</th><th>Taiwan time</th><th>Taiwan µg/m³</th><th>Langley PST</th><th>Langley µg/m³</th><th>TW − BC µg/m³</th></tr></thead>
+              <tbody id="tw-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <p><a href="../data/taiwan.json" download>Download all three comparisons (JSON)</a></p>
+      </section>
+      <section class="methods" aria-labelledby="how">
+        <h2 id="how">How the clocks line up</h2>
+        <p>We match published hourly labels in UTC. A reading labelled 08:00 in Taiwan (UTC+8) lines up with 16:00 on the previous day on the B.C. feed’s fixed PST clock (UTC−8). Sampling intervals and methods can differ. These preliminary readings describe individual stations, and cannot establish a city’s air quality or the source of particles.</p>
+        <p>Taiwan Ministry of Environment <span id="tw-year"></span> · <a href="https://data.moenv.gov.tw/en/dataset/detail/AQX_P_488">Air quality index (AQI)(historical data), AQX_P_488</a>. This comparison uses the hourly PM2.5 field. The index and moving average are excluded. The data are available for public use under the terms of the <a href="https://data.gov.tw/en/license">Open Government Data License, version 1.0</a>.</p>
+        <p>Metro Vancouver via the Province of British Columbia · <a href="https://www.env.gov.bc.ca/epd/bcairquality/data/station.html?id=E209178">Langley Central E209178</a>, instrument PM25_T640. Contains information licensed under the <a href="https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc">Open Government Licence – British Columbia</a>.</p>
+        <p>Comparison controls work in your browser. Only saved files from CoolCode are needed. No station selection is sent to the providers.</p>
+      </section>
+    </main>
+    <footer><a href="../">← Air Pair</a><a href="https://coolcode.ca/">More CoolCode tools</a></footer>
+  </body>
+</html>
