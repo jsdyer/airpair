@@ -20,6 +20,7 @@ jobs:
       contents: write
     outputs:
       snapshot: ${{ steps.save.outputs.snapshot }}
+      taiwan: ${{ steps.taiwan.outcome }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,6 +32,12 @@ jobs:
         env:
           COOLCODE_OPENWEATHER_API_KEY: ${{ secrets.COOLCODE_OPENWEATHER_API_KEY }}
         run: python3 scripts/refresh.py
+      - name: Pair Taiwan MOENV and Langley particle readings
+        id: taiwan
+        continue-on-error: true
+        env:
+          MOENV_API_KEY: ${{ secrets.MOENV_API_KEY }}
+        run: python3 scripts/taiwan.py
       - name: Check for a new annual smoke calendar on the first of the month
         run: python3 scripts/refresh_calendar.py
       - name: Validate the comparison before saving
@@ -38,12 +45,22 @@ jobs:
       - name: Save the validated edition
         id: save
         run: |
-          git add web/data/pairs.json web/data/smoke
+          git add web/data/pairs.json web/data/smoke web/api-health.json
+          if test -f web/data/taiwan.json; then git add web/data/taiwan.json; fi
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh paired air quality readings"
             git push origin HEAD:main
           fi
           echo "snapshot=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  taiwan-health:
+    # A failed collection still publishes a safe error receipt and the prior good edition.
+    needs: refresh
+    if: needs.refresh.outputs.taiwan == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Taiwan comparison failed. Review api-health.json and the sanitized collection step."
+          exit 1
   build:
     needs: refresh
     if: always() && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped')
