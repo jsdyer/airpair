@@ -42,6 +42,18 @@ class TaiwanTest(unittest.TestCase):
     def health(self):
         return json.loads((self.web / 'api-health.json').read_text())[0]
 
+    def test_table_formats_and_sanitized_errors(self):
+        row = fixture()[0]
+        for body in [[row], {'records':[row]}, {'result':{'records':[row]}}]:
+            self.assertEqual(tw.unpack(json.dumps(body).encode()), [row])
+        self.assertEqual(tw.unpack('SiteName,SiteId\n中山,12\n'.encode('utf-8-sig')),
+                         [{'SiteName':'中山','SiteId':'12'}])
+        for message, expected in [('Invalid API key', 'rejected'), ('Quota', 'quota'), ('sort', 'invalid')]:
+            with self.assertRaises(tw.Issue) as failure:
+                tw.unpack(json.dumps({'error':message + TEST_KEY}).encode())
+            self.assertEqual(failure.exception.status, expected)
+            self.assertNotIn(TEST_KEY, failure.exception.reason)
+
     def test_utc_alignment_zeroes_and_conflicts(self):
         records = fixture()
         self.assertEqual(records[-1]['datacreationdate'], '2026-12-16 08:00')

@@ -1,4 +1,6 @@
 """Add a dated three-day Taiwan comparison to Air Pair. Only safe fields leave this process."""
+import csv
+import io
 import json
 import math
 import os
@@ -8,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 WEB = Path(__file__).resolve().parents[1] / 'web'
@@ -42,10 +44,48 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def download(name, key):
-    query = urlencode(dict(format='json', offset=0, limit=192, api_key=key,
-                           filters=f'SiteName,EQ,{name}', sort='DataCreationDate desc'))
-    request = Request(API + '?' + query, headers={'Accept': 'application/json',
+def unpack(raw):
+    """Accept table-only JSON editions and the documented records envelope."""
+    if raw.decode('utf-8-sig').lstrip().lower().startswith(('sitename,', '"sitename",')):
+        return list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig')), strict=True))
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        raise Issue('invalid', 'Expected a tabular response') from None
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        for wrapper in ('records', 'data', 'result'):
+            records = data.get(wrapper)
+            if isinstance(records, dict):
+                records = records.get('records')
+            if isinstance(records, list):
+                return records
+    # Service errors may be delivered with HTTP 200. Only local strings reach stdout.
+    message = str(data).lower()
+    if re.search(r'(quota|rate limit|超過.*次數|流量)', message):
+        raise Issue('quota', 'Rate limit')
+    if re.search(r'(unauthorized|forbidden|invalid.*key|key.*(invalid|錯誤|無效)|金鑰|未授權|認證失敗)', message):
+        raise Issue('rejected', 'Access refused')
+    if re.search(r'filter|sort|欄位|參數|篩選|排序|格式', message):
+        raise Issue('invalid', 'Query parameter error')
+    if re.search(r'ip address|來源|防火牆|地區|境外', message):
+        raise Issue('invalid', 'Provider access policy')
+    if re.search(r'查無|找不到|no data|無資料', message):
+        raise Issue('invalid', 'No station results')
+    if re.search(r'服務|系統|維護|異常|internal|maintenance', message):
+        raise Issue('upstream', 'Service error envelope')
+    raise Issue('invalid', 'Unrecognized response structure')
+
+
+def download(name, key, *, fallback=False):
+    # MOENV examples use literal filter delimiters and %20 for spaces.
+    params = dict(format='csv' if fallback else 'json', offset=0, limit=192,
+                  api_key=key, filters=f'SiteName,EQ,{name}')
+    if not fallback:
+        params['sort'] = 'DataCreationDate desc'
+    query = urlencode(params, quote_via=quote, safe=',')
+    request = Request(API + '?' + query, headers={'Accept': 'text/csv' if fallback else 'application/json',
                       'User-Agent': 'AirPair/1.0 (+https://coolcode.ca/airpair/)'})
     opener = build_opener(NoRedirect())
     for delay in (0, 4, 12):
@@ -57,18 +97,12 @@ def download(name, key):
                 raw = response.read(1_000_001)
                 require(len(raw) <= 1_000_000, 'Oversized response')
                 try:
-                    data = json.loads(raw)
-                except (ValueError, UnicodeError):
-                    raise Issue('invalid', 'Expected a JSON response') from None
-                if not isinstance(data, dict) or not isinstance(data.get('records'), list):
-                    # The service may return a JSON message with HTTP 200.
-                    message = str(data).lower()
-                    if re.search(r'(quota|rate limit|超過.*次數)', message):
-                        raise Issue('quota', 'Rate limit')
-                    if re.search(r'(unauthorized|forbidden|invalid.*key|key.*(invalid|錯誤|無效)|金鑰)', message):
-                        raise Issue('rejected', 'Access refused')
-                    raise Issue('invalid', 'Expected a records array')
-                return data['records']
+                    return unpack(raw)
+                except Issue as exc:
+                    if exc.status != 'invalid' or fallback:
+                        raise
+                    print('Taiwan comparison:', exc.reason, 'Trying the unsorted CSV export')
+                    return download(name, key, fallback=True)
         except HTTPError as exc:
             if exc.code in (401, 403):
                 raise Issue('rejected', 'Access refused') from None
