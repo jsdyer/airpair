@@ -6,8 +6,9 @@
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>Air Quality Monitor and Model Comparison · CoolCode</title>
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./sky.css">
     <script type="module" src="./smoke.mjs"></script>
-    <script type="module" src="./app.mjs"></script><script type="module" src="./global.mjs"></script>
+    <script type="module" src="./app.mjs?v=hour"></script><script type="module" src="./global.mjs"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/airpair/">
 </head>
@@ -18,8 +19,11 @@
       ><a href="{{SOURCE_URL}}">Source and methods ↗</a>
     </header>
     <main id="main">
-      <h1>{{TITLE}}</h1>
-      <p class="intro">{{DESCRIPTION}}</p>
+      <div class="sky"><div class="sky-copy">
+        <small>Air quality · Field station</small>
+        <h1>{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+      </div></div>
       <nav class="modes" aria-label="Air Pair views">
         <a href="#compare" id="pairs-link" aria-current="page">Air comparisons</a>
         <a href="#smoke" id="smoke-link">Smoke calendar</a>
@@ -102,7 +106,6 @@
         </div>
       </section>
       <div id="comparison-panel">
-      <p><a href="?station=lake-major&amp;start=2023-05-27">Explore the May 2023 particle peak at Lake Major →</a></p>
       <div class="controls">
         <label
           >Monitor<select id="station">
@@ -119,6 +122,8 @@
         >
         <label>Instrument<select id="instrument"></select></label>
       </div>
+      <p><a href="?station=lake-major&amp;start=2023-05-27">Explore the May 2023 particle peak at Lake Major →</a></p>
+      <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
       <p id="status" role="status">Loading paired measurements…</p>
       <section id="results" hidden aria-live="polite">
         <h2 id="week"></h2>
@@ -149,6 +154,16 @@
             role="img"
             aria-label="Hourly PM2.5 measurements and the selected model’s estimates. Exact concentrations and hour labels are in the table below."
           ></canvas>
+          <div id="readout">
+            <p id="hour-stamp"></p>
+            <p id="hour-data"></p>
+            <input type="range" min="0" max="167" step="1" id="hour-pick" aria-label="Inspect an hour on the chart">
+          </div>
+          <div id="hour-tools">
+            <button type="button" id="monitor-max">Monitor peak</button>
+            <button type="button" id="model-max">Model peak</button>
+            <button type="button" id="show-row">Find in hourly table ↓</button>
+          </div>
           <p id="peaks"></p>
           <details id="hourly">
             <summary>Hourly values and differences</summary>

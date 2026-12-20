@@ -74,6 +74,18 @@ def main():
                 assert "2023-05-27" in page.locator("#week").inner_text()
                 assert "85.4" in page.locator("#peak-reading").inner_text()
                 assert "1 hour later" in page.locator("#peak-reading").inner_text()
+                assert '85.4' in page.locator('#hour-data').inner_text()
+                monitor_hour = int(page.locator('#hour-pick').input_value())
+                page.locator('#model-max').click()
+                assert int(page.locator('#hour-pick').input_value()) == monitor_hour + 1
+                page.locator('#monitor-max').click()
+                assert int(page.locator('#hour-pick').input_value()) == monitor_hour
+                page.locator('#chart').click(position={'x':43, 'y':60})
+                assert page.locator('#hour-pick').input_value()=='0'
+                page.locator('#hour-pick').press("ArrowRight")
+                page.locator('#show-row').click()
+                assert page.locator('#reading-rows tr.inspected').inner_text().startswith('2023-05-27 01:00')
+                page.locator('#hourly summary').click()
                 page.locator("#cutoff").select_option("25")
                 assert "25 µg/m³" in page.locator("#agreement").inner_text()
                 assert page.locator("#daily-rows tr").count() == 7
