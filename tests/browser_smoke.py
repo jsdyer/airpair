@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
+from datetime import datetime, timezone
 import shutil
 import tempfile
 import threading
@@ -14,6 +15,42 @@ ROOT = Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def airnow_checks(page):
+    now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    areas = {'98230':'Bellingham','98225':'Bellingham','98101':'Seattle-Bellevue-Kent Valley'}
+    fixture = dict(status='ok',lastSuccessAt=now,checkedAt=now,directoryStatus='ok',
+                   sample=dict(checkedAt=now,areas=areas,count=len(areas)))
+    page.route('**/data/airnow.json', lambda route: route.fulfill(json=fixture))
+    page.get_by_role('link',name='Washington AirNow').click()
+    expect(page.locator('#an-area')).to_have_text('Bellingham')
+    expect(page.locator('#bc-example')).to_contain_text('µg/m³')
+    expect(page.locator('#an-status')).to_contain_text('3 ZIP codes')
+    page.locator('#an-neighbours summary').click()
+    expect(page.locator('#an-codes')).to_have_text('98225 · 98230')
+    requests = []
+    page.on('request', lambda req: requests.append(req.url))
+    for width in (320,390,1280):
+        page.set_viewport_size({'width':width, 'height':880})
+        page.locator('#an-zip').fill('98101')
+        expect(page.locator('#an-area')).to_have_text(areas['98101'])
+        assert page.locator('#an-open').get_attribute('href') == 'https://www.airnow.gov/?city=Seattle-Bellevue-Kent%20Valley&state=WA&country=USA'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#an-zip').fill('00000')
+        expect(page.locator('#an-open')).to_be_hidden()
+        page.get_by_role('button',name='Blaine').click()
+        expect(page.locator('#an-area')).to_have_text('Bellingham')
+    assert not any('98101' in url or '98230' in url or 'airnow.gov' in url for url in requests)
+    fixture.update(status='rejected',lastSuccessAt=None)
+    page.reload()
+    expect(page.locator('#an-status')).to_contain_text('API check failed')
+    expect(page.locator('#an-open')).to_be_visible()
+    page.route('**/data/airnow.json',lambda route: route.fulfill(status=503))
+    page.reload()
+    expect(page.locator('#an-area')).to_have_text('Directory unavailable')
+    expect(page.locator('#an-zip')).to_be_disabled()
+    expect(page.locator('#an-open')).to_be_hidden()
 
 
 def main():
@@ -104,6 +141,7 @@ def main():
                 page.reload()
                 expect(page.locator("#status")).to_contain_text("unavailable")
                 expect(page.locator("#tw-panel")).to_be_hidden()
+                airnow_checks(page)
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: both stations, hours, provider separation and mobile layout")

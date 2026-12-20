@@ -61,9 +61,58 @@ jobs:
       - run: |
           echo "::error::Taiwan comparison failed. Review api-health.json and the sanitized collection step."
           exit 1
-  build:
+  airnow:
     needs: refresh
-    if: always() && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped')
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      snapshot: ${{ steps.save.outputs.snapshot }}
+      result: ${{ steps.check.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.refresh.outputs.snapshot || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check Washington AirNow coverage
+        id: check
+        env:
+          AIRNOW_API_KEY: ${{ secrets.AIRNOW_API_KEY }}
+        run: |
+          if python3 scripts/airnow.py; then
+            echo "result=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save the validated Washington directory and both receipts
+        id: save
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m unittest discover -s tests -p 'test_airnow.py' -v
+          git add web/data/airnow.json web/api-health.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Check AirNow and save Washington reporting areas'
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
+          fi
+          echo "snapshot=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  airnow-health:
+    needs: [airnow, deploy]
+    if: always() && needs.airnow.outputs.result == 'failed'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "::error::AirNow check failed. Review the separate API and directory statuses in data/airnow.json."
+          exit 1
+  build:
+    needs: [refresh, airnow]
+    if: always() && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped') && (needs.airnow.result == 'success' || needs.airnow.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -72,7 +121,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: ${{ needs.refresh.outputs.snapshot || github.sha }}
+          ref: ${{ needs.airnow.outputs.snapshot || needs.refresh.outputs.snapshot || github.sha }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

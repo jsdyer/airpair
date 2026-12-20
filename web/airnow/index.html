@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Find the AirNow reporting area for a Washington ZIP code and see how U.S. AQI differs from Canada’s AQHI and Langley’s PM2.5 measurements.">
+  <title>Washington AirNow ZIP lookup · Air Pair · CoolCode</title>
+  <link rel="canonical" href="https://coolcode.ca/airpair/airnow/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./airnow.css">
+  <script type="module" src="./app.mjs"></script>
+  <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="airpair">
+  <a class="skip" href="#main">Skip to lookup</a>
+  <header><a href="https://coolcode.ca/">← CoolCode</a><a href="https://github.com/jsdyer/airpair#airnow-in-washington">Source and methods ↗</a></header>
+  <main id="main">
+    <h1>Air across the border</h1>
+    <p class="intro">Driving south from British Columbia? Find the AirNow reporting area for a Washington destination and open its official air quality report.</p>
+    <nav class="modes" aria-label="Air Pair views">
+      <a href="../#compare">Air comparisons</a>
+      <a href="../#smoke">Smoke calendar</a>
+      <a href="../taiwan/">Taiwan &amp; Langley</a>
+      <a href="./" aria-current="page">Washington AirNow</a>
+    </nav>
+    <section class="lookup" aria-label="Washington reporting areas">
+      <div>
+        <label for="an-zip">Washington ZIP code</label>
+        <input id="an-zip" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="off" spellcheck="false" value="98230" disabled aria-describedby="an-privacy">
+        <div id="an-stops" aria-label="Try a destination" role="group"></div>
+        <p id="an-privacy">Lookup stays here. Opening AirNow shares the reporting area, without the ZIP code.</p>
+      </div>
+      <div class="answer" aria-live="polite">
+        <p class="eyebrow">U.S. AirNow · Reporting area</p>
+        <h2 id="an-area">Loading directory…</h2>
+        <p id="an-size"></p>
+        <a id="an-open" rel="noreferrer" hidden>Check current AQI on AirNow ↗</a>
+        <details id="an-neighbours" hidden>
+          <summary>ZIP codes sharing this report</summary>
+          <p id="an-codes"></p>
+        </details>
+      </div>
+    </section>
+    <p id="an-status" role="status">Reading the saved directory…</p>
+    <p>Always confirm the place, observation time and any advisories on <a href="https://www.airnow.gov/" rel="noreferrer">AirNow</a>. Enter the destination there if the area doesn’t load. Observations are preliminary and can change.</p>
+    <section class="units">
+      <h2>Three numbers that mean different things</h2>
+      <div class="columns">
+        <article><h3>Washington · U.S. AQI</h3>
+          <p>An index for a reporting area. One area may span several communities and use more than one monitor. Check which pollutant drives the index at the time shown.</p>
+          <a href="https://www.airnow.gov/aqi/aqi-basics/">How the U.S. index works ↗</a>
+        </article>
+        <article><h3>BC · Canadian AQHI</h3>
+          <p>Canada uses a health index on a scale from 1 to 10+. The same number on the U.S. scale has a different meaning. Use the observation time for the community you select.</p>
+          <a href="https://www.env.gov.bc.ca/epd/bcairquality/data/aqhi-table.html">BC air quality reports ↗</a>
+        </article>
+        <article><h3>Langley · PM2.5</h3>
+          <p>A measured concentration at one monitor, in micrograms per cubic metre. This hourly value cannot be compared directly with either index.</p>
+          <p id="bc-example"></p>
+          <a href="../?station=langley#compare">See the saved station week →</a>
+        </article>
+      </div>
+    </section>
+    <details class="methods">
+      <summary>Sources, coverage and privacy</summary>
+      <p>Credit to local, state, tribal and federal air quality agencies and the U.S. EPA AirNow program. <a href="https://www.airnow.gov/partners/">AirNow partners</a> · <a href="https://files.airnowtech.org/airnow/today/cityzipcodes.csv">Daily ZIP directory</a> · <a href="https://docs.airnowapi.org/faq">Reporting areas</a> · <a href="https://docs.airnowapi.org/docs/DataUseGuidelines.pdf">Data use guidelines</a>.</p>
+      <p>Air Pair keeps the Washington assignments and checks one fixed example, Bellingham 98225, against the AirNow API. That tests one area only. Other ZIP assignments come from the published directory. Missing ZIP codes can still have nearby observations. We store no AirNow measurements, forecasts or advisories.</p>
+      <p>A local lookup uses the saved directory. This page never requests your location or saves the value you enter. The destination suggestions are examples. <a href="../data/airnow.json">Saved assignments and check times (JSON)</a>.</p>
+      <p><a href="https://www.canada.ca/en/environment-climate-change/services/air-quality-health-index/about.html">Canada’s AQHI</a>. Metro Vancouver via the Province of British Columbia · <a href="https://www.env.gov.bc.ca/epd/bcairquality/data/station.html?id=E209178">Langley Central E209178</a> · PM25_T640. Contains information licensed under the <a href="https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc">Open Government Licence – British Columbia</a>.</p>
+    </details>
+  </main>
+  <footer><a href="../">Air Pair</a><span>By Jeffrey Dyer</span></footer>
+</body>
+</html>

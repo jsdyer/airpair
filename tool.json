@@ -1,7 +1,7 @@
 {
   "id": "airpair",
   "title": "Air Pair",
-  "description": "Compare PM2.5 across Taiwan and Langley, check models against monitors, or explore smoke, forecasts and local files.",
+  "description": "Compare PM2.5 across Taiwan and Langley, find Washington AirNow reports, check models against monitors or explore smoke and forecasts.",
   "category": "places",
   "tags": [
     "air quality",
@@ -21,7 +21,14 @@
     "Taipei",
     "MOENV",
     "Hualien",
-    "Kaohsiung"
+    "Kaohsiung",
+    "AirNow",
+    "Washington state",
+    "ZIP code",
+    "Bellingham",
+    "Seattle",
+    "AQI",
+    "AQHI"
   ],
   "icon": "activity",
   "url": "/airpair/",
@@ -30,7 +37,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Canadian and Taiwan MOENV monitors, NAPS particles, Fire M3 hotspots, ERA5 winds, CAMS forecasts and local CSV comparisons.",
+    "detail": "Canadian and Taiwan MOENV monitors, U.S. EPA AirNow ZIP assignments, NAPS particles, Fire M3 hotspots, ERA5 winds, CAMS forecasts and local CSV comparisons.",
     "cadence": "Daily",
     "probes": [
       {
@@ -75,6 +82,22 @@
             "matchedStationHours"
           ],
           "unit": "matched station-hours"
+        }
+      },
+      {
+        "url": "https://coolcode.ca/airpair/data/airnow.json",
+        "label": "Washington ZIP directory retrieved",
+        "path": [
+          "sample",
+          "checkedAt"
+        ],
+        "precision": "minute",
+        "count_at": {
+          "path": [
+            "sample",
+            "count"
+          ],
+          "unit": "ZIP assignments"
         }
       }
     ]
