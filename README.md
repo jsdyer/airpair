@@ -1,10 +1,20 @@
 # Air Pair
 
-[Open Air Pair](https://coolcode.ca/airpair/) to compare PM2.5 concentrations from two provincial monitoring stations with model estimates in µg/m³. The original station comparison runs from a dated snapshot. The smoke calendar also covers monitors across Canada. Optional worldwide forecasts and unsaved wind lookups call Open-Meteo directly.
+[Open Air Pair](https://coolcode.ca/airpair/) to check Canadian air quality reports and hourly forecasts for one or two locations. Use PM2.5 history to compare fine particle concentrations from two provincial monitoring stations with model estimates in µg/m³. The original station comparison runs from a dated snapshot. The smoke calendar also covers monitors across Canada. Optional worldwide forecasts and unsaved wind lookups call Open-Meteo directly.
 
 <!-- coolcode:guide -->
-Try the smoke calendar at Lake Major. On May 29, 2023, satellites recorded 76 heat detections within 100 km. On May 30 there were none in that radius, yet the hourly PM2.5 reading reached 71 µg/m³. Switch days and compare the wind. Heat detections count pixels and passes, and a single wind estimate cannot trace smoke. Air comparisons also offers worldwide forecasts and private hourly CSV comparisons. Compare Zhongshan in Taipei with Langley Central for three days of PM2.5. Move through the hourly chart to see how the two local date labels line up in UTC. Try Blaine and Lynden in the Washington lookup to see whether they share an AirNow reporting area.
+Try Halifax beside Halifax Downtown. Select **Check AQHI**, check the time on each report and open the hourly forecast to see when a higher reading is expected. Share the two places with a friend using **Link to selection**. They can check for fresh numbers. Canadian AQHI, U.S. AQI and measured PM2.5 use different scales. For a historical example, compare Lake Major on May 29 and 30, 2023 in the smoke calendar.
 <!-- /coolcode:guide -->
+
+## Canadian AQHI
+
+[Halifax and Halifax Downtown](https://coolcode.ca/airpair/#aqhi=CBUCG,CAPHL) · [Toronto and Toronto Downtown](https://coolcode.ca/airpair/#aqhi=FEUZB,FCWYG) · [Metro Vancouver NW and SE](https://coolcode.ca/airpair/#aqhi=JBRIK,JAZBU) · [Winnipeg](https://coolcode.ca/airpair/#aqhi=GBEIN)
+
+The place list comes from [Environment and Climate Change Canada’s GeoMet directory](https://api.weather.gc.ca/collections/aqhi-stations?f=html). Selecting **Check AQHI** sends each public place code to GeoMet to request its [observations](https://open.canada.ca/data/en/dataset/28936e1b-681f-4c73-b04a-e86d4b3917c6) and [forecasts](https://open.canada.ca/data/en/dataset/a563e47d-6eb9-4f7f-933c-222ae49fe57f). No account, address or browser geolocation is needed. The link stores the chosen area codes in the URL fragment. Responses stay in the tab. Refresh the reports manually.
+
+Reports marked latest are rounded to the nearest level on the Canadian 1 to 10+ scale. The original decimal value and local observation time appear beside the level. After three hours we flag an older report. We use one forecast issue up to 18 hours old and show the next 12 hourly times, with missing or conflicting values left blank. The displayed high uses only those available hours. These age limits are site display choices. Times use the agency’s local labels where supplied, with UTC for the issue time and as a fallback. For public guidance see [Canada’s official reports](https://weather.gc.ca/airquality/pages/index_e.html).
+
+The 134-location list was downloaded on December 21, 2026. Run `python3 scripts/aqhi_places.py /tmp/new-aqhi.json` to prepare a replacement, compare names and IDs with `web/data/aqhi-places.json`, review example links, then replace the directory and update this date. Builds remain offline. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
 ## AirNow in Washington
 

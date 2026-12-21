@@ -1,7 +1,7 @@
 {
   "id": "airpair",
   "title": "Air Pair",
-  "description": "Compare PM2.5 across Taiwan and Langley, find Washington AirNow reports, check models against monitors or explore smoke and forecasts.",
+  "description": "Check Canada’s Air Quality Health Index and the next 12 hours for two places. Compare PM2.5 monitors, smoke and model forecasts.",
   "category": "places",
   "tags": [
     "air quality",
@@ -28,7 +28,14 @@
     "Bellingham",
     "Seattle",
     "AQI",
-    "AQHI"
+    "AQHI",
+    "Air Quality Health Index",
+    "smoke forecast",
+    "Environment Canada",
+    "air quality today",
+    "Halifax",
+    "Toronto",
+    "Metro Vancouver"
   ],
   "icon": "activity",
   "url": "/airpair/",
@@ -37,7 +44,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Canadian and Taiwan MOENV monitors, U.S. EPA AirNow ZIP assignments, NAPS particles, Fire M3 hotspots, ERA5 winds, CAMS forecasts and local CSV comparisons.",
+    "detail": "Canadian AQHI observations and forecasts from Environment Canada on request. Dated PM2.5, hotspot, Taiwan and U.S. AirNow records, models and local CSV comparisons.",
     "cadence": "Daily",
     "probes": [
       {

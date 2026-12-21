@@ -3,7 +3,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from urllib.parse import parse_qs, urlsplit
 import shutil
 import tempfile
 import threading
@@ -15,6 +16,62 @@ ROOT = Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def aqhi_checks(page, requests):
+    """Run at narrow width with fully offline government fixtures."""
+    assert requests == []
+    page.locator('.aq-links a[href="#aqhi=FEUZB,FCWYG"]').click()
+    expect(page.locator('#aq-first')).to_have_value('FEUZB')
+    expect(page.locator('#aq-second')).to_have_value('FCWYG')
+    assert requests == []
+    page.locator('#aq-check').click()
+    expect(page.locator('.aq-card')).to_have_count(2)
+    assert len(requests) == 4
+    expect(page.locator('#aq-status')).to_contain_text('same hour', ignore_case=True)
+    expect(page.locator('.aq-chart span')).to_have_count(24)
+    page.locator('.aq-card summary').first.click()
+    expect(page.locator('.aq-list').first).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('#aq-second').select_option('FEUZB')
+    expect(page.locator('#aq-check')).to_be_disabled()
+    expect(page.locator('.aq-card')).to_have_count(0)
+    page.locator('#aq-second').select_option('')
+    assert page.url.endswith('#aqhi=FEUZB')
+    page.evaluate("location.hash='#aqhi=XXXXX'")
+    expect(page.locator('#aq-status')).to_contain_text('Unknown')
+    expect(page.locator('#aq-check')).to_be_disabled()
+    page.locator('#aq-first').select_option('GBEIN')
+    assert page.url.endswith('#aqhi=GBEIN')
+    assert len(requests) == 4
+    page.locator('#aq-check').click()
+    expect(page.locator('.aq-card')).to_have_count(1)
+    expect(page.locator('#aq-results')).to_contain_text('request failed')
+    expect(page.locator('#aq-results')).to_contain_text('Older report')
+    expect(page.locator('#aq-results')).not_to_contain_text('Observed AQHI')
+    assert len(requests) == 6
+
+
+def geo_response(route, requests):
+    url = urlsplit(route.request.url)
+    code = parse_qs(url.query)['location_id'][0]
+    requests.append(code)
+    assert 'referer' not in route.request.headers
+    headers = {'access-control-allow-origin': '*'}
+    base = datetime.now(timezone.utc).replace(minute=0,second=0,microsecond=0)
+
+    def stamp(hours):
+        return (base+timedelta(hours=hours)).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+    if 'forecasts' in url.path:
+        if code == 'GBEIN':
+            return route.fulfill(status=503,headers=headers)
+        rows = [dict(aqhi_type='AQHI-Forecast',location_id=code,publication_datetime=stamp(-1),
+                     forecast_datetime=stamp(i),aqhi=2+i%3) for i in range(1,14)]
+    else:
+        rows = [dict(aqhi_type='AQHI-Observation',location_id=code,latest=True,
+                     observation_datetime=stamp(-4 if code=='GBEIN' else 0),aqhi=2.78)]
+    route.fulfill(json={'features':[{'properties':row} for row in rows]},headers=headers)
 
 
 def airnow_checks(page):
@@ -65,6 +122,8 @@ def main():
                 browser = p.chromium.launch(executable_path=os.environ.get("TEST_CHROMIUM"))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
+                geomet = []
+                page.route('https://api.weather.gc.ca/**',lambda route:geo_response(route,geomet))
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.locator("#metrics").get_by_text("Paired hours").wait_for()
@@ -108,7 +167,9 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                aqhi_checks(page, geomet)
                 page.locator("#smoke-link").click()
+                expect(page.locator('#aqhi')).to_be_hidden()
                 expect(page.locator("#sm-date")).to_contain_text("May 30, 2023", timeout=20000)
                 expect(page.locator("#sm-peak-time")).to_contain_text("71 µg/m³")
                 assert page.locator("#sm-calendar button").count() == 31
@@ -156,7 +217,7 @@ def main():
                 airnow_checks(page)
                 assert not errors, errors
                 browser.close()
-            print("Browser checks passed: both stations, hours, provider separation and mobile layout")
+            print("Browser checks passed: AQHI, both stations, hours, provider separation and mobile layout")
         finally:
             server.shutdown()
 

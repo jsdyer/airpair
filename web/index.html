@@ -4,10 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="{{DESCRIPTION}}" />
-    <title>Air Quality Monitor and Model Comparison · CoolCode</title>
+    <title>Canadian AQHI and hourly air forecasts · Air Pair · CoolCode</title>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./sky.css?v=tablet">
-    <script type="module" src="./smoke.mjs"></script>
+    <link rel="stylesheet" href="./aqhi.css">
+    <script type="module" src="./smoke.mjs?v=aqhi"></script>
+    <script type="module" src="./aqhi.mjs"></script>
     <script type="module" src="./app.mjs?v=hour"></script><script type="module" src="./global.mjs"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/airpair/">
@@ -16,7 +18,7 @@
     <a class="skip" href="#main">Skip to results</a>
     <header>
       <a href="https://coolcode.ca/">← CoolCode</a
-      ><a href="{{SOURCE_URL}}">Source and methods ↗</a>
+      ><a href="{{SOURCE_URL}}">Source and methods</a>
     </header>
     <main id="main">
       <div class="sky"><div class="sky-copy">
@@ -25,7 +27,8 @@
         <p class="intro">{{DESCRIPTION}}</p>
       </div></div>
       <nav class="modes" aria-label="Air Pair views">
-        <a href="#compare" id="pairs-link" aria-current="page">Air comparisons</a>
+        <a href="#aqhi" id="aqhi-link" aria-current="page">Canadian AQHI</a>
+        <a href="#compare" id="pairs-link">PM2.5 history</a>
         <a href="#smoke" id="smoke-link">Smoke calendar</a>
         <a href="./taiwan/">Taiwan &amp; Langley</a>
         <a href="./airnow/">Washington AirNow</a>
@@ -105,7 +108,43 @@
           </details>
         </div>
       </section>
+      <section id="aqhi" aria-labelledby="aqhi-title">
+        <div class="aq-head">
+          <h2 id="aqhi-title">What’s the air like where you are?</h2>
+          <a href="https://weather.gc.ca/airquality/pages/index_e.html">Official reports &amp; guidance</a>
+        </div>
+        <p class="aq-sub">Compare the latest reported AQHI with the next 12 hourly forecasts. Times come from each location’s report.</p>
+        <form id="aq-form">
+          <label>First location<select id="aq-first" required disabled><option value="">Loading locations…</option></select></label>
+          <label>Compare with (optional)<select id="aq-second" disabled></select></label>
+          <button id="aq-check" disabled>Check AQHI</button>
+        </form>
+        <div class="aq-links">
+          <span>Try</span>
+          <a href="#aqhi=CBUCG,CAPHL">Halifax</a>
+          <a href="#aqhi=FEUZB,FCWYG">Toronto</a>
+          <a href="#aqhi=JBRIK,JAZBU">Metro Vancouver</a>
+          <a href="#aqhi=GBEIN">Winnipeg</a>
+          <a id="aq-permalink" hidden>Link to selection</a>
+        </div>
+        <p class="aq-fine">Check AQHI sends the selected public place codes to Environment and Climate Change Canada. No address or device location is needed.</p>
+        <p id="aq-status" role="status"></p>
+        <div id="aq-results"></div>
+        <details class="aq-help">
+          <summary>Why do two air quality apps give different numbers?</summary>
+          <div class="aq-scales">
+            <p><strong>Canadian AQHI</strong>Canada’s Air Quality Health Index runs from 1 to 10+. We show the nearest whole level, with the source value underneath.</p>
+            <p><strong>U.S. AQI</strong>A different scale used by many apps. A U.S. AQI of 50 and a Canadian AQHI of 2 cannot be compared numerically.</p>
+            <p><strong>PM2.5 in µg/m³</strong>The concentration of fine particles. Compare the same pollutant, time and place before interpreting any difference.</p>
+          </div>
+          <p>Check the reporting area first. A city and a station downtown can have separate readings. Check whether an app shows an observation, a model estimate or a forecast maximum.</p>
+          <p class="aq-fine">Reports over three hours old are marked as older. Forecasts use a single issue up to 18 hours old. Those cutoffs are CoolCode’s display rules. Refresh to request new data. Follow official advice and alerts.</p>
+          <p class="aq-fine"><a href="https://www.canada.ca/en/environment-climate-change/services/air-quality-health-index/about.html">How Canada calculates the index</a> · <a href="https://api.weather.gc.ca/collections/aqhi-stations?f=html">GeoMet directory</a> <span id="aq-vintage"></span> · Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+        </details>
+        <noscript>JavaScript is needed to load hourly reports. Use the official reports link above for a city lookup.</noscript>
+      </section>
       <div id="comparison-panel">
+      <h2 id="compare">How closely did the model match the monitor?</h2>
       <div class="controls">
         <label
           >Monitor<select id="station">

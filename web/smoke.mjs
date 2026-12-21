@@ -159,9 +159,12 @@ $("request").onclick=async()=>{
 };
 async function view() {
   const enabled=/^#smoke(?:=|$)/.test(location.hash), action=++version;
+  const historyView = location.hash==="#compare" || (!location.hash && new URLSearchParams(location.search).has("station"));
+  document.getElementById("aqhi").hidden=enabled;
+  document.getElementById("aqhi-link").setAttribute("aria-current",!enabled&&!historyView?"page":"false");
   document.getElementById("comparison-panel").hidden=enabled;
   document.getElementById("smoke-panel").hidden=!enabled;
-  document.getElementById("pairs-link").setAttribute("aria-current",enabled?"false":"page");
+  document.getElementById("pairs-link").setAttribute("aria-current",historyView?"page":"false");
   document.getElementById("smoke-link").setAttribute("aria-current",enabled?"page":"false");
   if(!enabled)return;
   status.textContent="Loading smoke calendar…";
