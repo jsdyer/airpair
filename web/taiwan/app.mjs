@@ -1,4 +1,4 @@
-import { comparison, freshness, label, validate } from "./comparison.mjs";
+import { comparison, coverageNotice, freshness, label, validate } from "./comparison.mjs?v=coverage";
 
 const el = id => document.getElementById(id);
 const format = value => value === null ? "—" : value.toFixed(1);
@@ -68,8 +68,7 @@ function update() {
   const { station, rows, count, meanTw, meanBc, widest } = view;
   const name = station.name.split(" · ")[0];
   el("tw-heading").textContent = `${station.name} (${station.local}, ${station.stationId}) and Langley Central`;
-  el("tw-coverage").textContent = count < rows.length * 0.75 ?
-    "Fewer than three in four hours match. Missing measurements can strongly influence this comparison." : "";
+  el("tw-coverage").textContent = coverageNotice(view);
   el("tw-coverage").hidden = !el("tw-coverage").textContent;
   el("tw-label").textContent = `${name} mean`;
   el("tw-legend").textContent = name;

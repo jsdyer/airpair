@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { label, comparison, validate, freshness } from "../web/taiwan/comparison.mjs";
+import { label, comparison, coverageNotice, validate, freshness } from "../web/taiwan/comparison.mjs";
 
 function data() {
   const readings = (...head) => [...head, ...Array(72 - head.length).fill(null)];
@@ -44,4 +44,31 @@ test("Detect inconsistent counts, invalid samples and old health receipts", () =
   assert.throws(() => validate(changed), /Count/);
   changed.langley.values[0] = -999;
   assert.throws(() => validate(changed), /Unexpected/);
+});
+
+test("A successful retrieval can have a 17-hour gap even with 75% of hours paired", () => {
+  const snapshot = data();
+  snapshot.langley.values.fill(4);
+  const taipei = snapshot.stations[0];
+  taipei.name = "Zhongshan · Taipei";
+  taipei.values.fill(0, 0, 55);
+  taipei.values[3] = null;
+  const view = comparison(snapshot, "taipei");
+  assert.equal(view.count, 54);
+  assert.equal(coverageNotice(view), "Zhongshan readings end at 2026-12-18 06:00 UTC. The final 17 hours are missing.");
+  assert.equal(coverageNotice(comparison(snapshot, "taipei", "0")), "");
+  const lastDay = coverageNotice(comparison(snapshot, "taipei", "2"));
+  assert.match(lastDay, /17 hours/);
+  assert.match(lastDay, /Fewer than three/);
+  taipei.values.fill(0, 55);
+  assert.equal(coverageNotice(comparison(snapshot, "taipei")), "");
+});
+
+test("Coverage distinguishes an empty monitor from a single missing Langley hour", () => {
+  const snapshot = data();
+  snapshot.stations[1].name = "Hualien";
+  snapshot.langley.values.fill(0, 48, 71);
+  const notice = coverageNotice(comparison(snapshot, "hualien", "2"));
+  assert.match(notice, /No readings from Hualien in this period/);
+  assert.match(notice, /Langley Central readings end at 2026-12-18 22:00 UTC. The final hour is missing/);
 });

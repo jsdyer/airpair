@@ -36,6 +36,28 @@ export function comparison(data, stationId, day = "all") {
   return { station, rows, count: matched.length, meanTw: mean("tw"), meanBc: mean("bc"), widest };
 }
 
+// Retrieval can succeed even when a monitor has no recent values. Measure
+// each series independently over the hours actually selected on the page.
+export function coverageNotice({ rows, count, station }) {
+  const notices = [];
+  for (const [key, name] of [["tw", station.name.split(" · ")[0]], ["bc", "Langley Central"]]) {
+    const last = rows.findLastIndex(row => row[key] !== null);
+    if (last === -1) {
+      notices.push(`No readings from ${name} in this period.`);
+      continue;
+    }
+    const missing = rows.length - last - 1;
+    if (missing) {
+      const span = missing === 1 ? "hour is" : `${missing} hours are`;
+      notices.push(`${name} readings end at ${label(rows[last].utc)} UTC. The final ${span} missing.`);
+    }
+  }
+  if (count < rows.length * 0.75) {
+    notices.push("Fewer than three in four hours match. Missing measurements can strongly influence this comparison.");
+  }
+  return notices.join(" ");
+}
+
 export function freshness(data, health, now = Date.now()) {
   if (!health || now - Date.parse(health.checkedAt) > 48 * hour ||
       !Number.isFinite(Date.parse(health.checkedAt))) return "Daily check is overdue or unavailable.";

@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 import os
 from datetime import datetime, timezone, timedelta
 from urllib.parse import parse_qs, urlsplit
@@ -205,6 +206,25 @@ def main():
                     page.locator("details summary").click()
                     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                     page.screenshot(path=str(screenshots / "taiwan-mobile.png"), full_page=True)
+                    # A fresh download can still end early. Use a stable gap
+                    # regardless of whether the live stations have caught up.
+                    fixture = json.loads((ROOT / "dist/data/taiwan.json").read_text())
+                    fixture["langley"]["values"] = [4] * 72
+                    for index, station in enumerate(fixture["stations"]):
+                        station["matched"] = 55 if index == 0 else 72
+                        station["values"] = [0] * station["matched"] + [None] * (72 - station["matched"])
+                    fixture["matchedStationHours"] = sum(station["matched"] for station in fixture["stations"])
+                    page.route("**/data/taiwan.json", lambda route: route.fulfill(json=fixture))
+                    page.reload()
+                    expect(page.locator("#tw-coverage")).to_contain_text("The final 17 hours are missing.")
+                    expect(page.locator("#tw-count")).to_have_text("55 of 72")
+                    page.locator("#tw-day").select_option("0")
+                    expect(page.locator("#tw-coverage")).to_be_hidden()
+                    page.locator("#tw-day").select_option("2")
+                    expect(page.locator("#tw-coverage")).to_contain_text("17 hours")
+                    page.locator("#tw-site").select_option("hualien")
+                    expect(page.locator("#tw-coverage")).to_be_hidden()
+                    page.unroute("**/data/taiwan.json")
                     page.route("**/api-health.json", lambda route: route.fulfill(json=[{
                         "key":"MOENV_API_KEY", "status":"rejected", "checkedAt":"2099-12-19T12:00:00Z"}]))
                     page.reload()
