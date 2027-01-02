@@ -1,14 +1,14 @@
 [
   {
-    "key": "MOENV_API_KEY",
-    "status": "ok",
-    "checkedAt": "2027-01-02T13:34:07Z",
-    "lastSuccessAt": "2027-01-02T13:34:07Z"
-  },
-  {
     "key": "AIRNOW_API_KEY",
     "status": "ok",
     "checkedAt": "2027-01-02T13:34:20Z",
     "lastSuccessAt": "2027-01-02T13:34:20Z"
+  },
+  {
+    "key": "MOENV_API_KEY",
+    "status": "ok",
+    "checkedAt": "2027-01-02T17:30:45Z",
+    "lastSuccessAt": "2027-01-02T17:30:45Z"
   }
 ]
