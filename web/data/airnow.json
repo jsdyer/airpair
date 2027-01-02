@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2027-01-01T18:59:41Z",
+  "checkedAt": "2027-01-02T13:34:20Z",
   "status": "ok",
-  "lastSuccessAt": "2027-01-01T18:59:41Z",
+  "lastSuccessAt": "2027-01-02T13:34:20Z",
   "directoryStatus": "ok",
   "sample": {
-    "checkedAt": "2027-01-01T18:59:41Z",
+    "checkedAt": "2027-01-02T13:34:20Z",
     "count": 584,
     "areas": {
       "98001": "King West",
